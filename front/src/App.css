@@ -1,0 +1,99 @@
+body {
+  font-family: sans-serif;
+  margin: 0;
+  padding: 20px;
+  background: #f5f5f5;
+}
+.container {
+  max-width: 500px;
+  margin: 0 auto;
+  background: white;
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+h2 {
+  text-align: center;
+  color: #333;
+  margin-top: 0;
+}
+.top-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.status {
+  flex: 1;
+  font-size: 14px;
+  padding: 8px 12px;
+  border-radius: 20px;
+  text-align: center;
+}
+.connected {
+  background: #d4edda;
+  color: #155724;
+}
+.disconnected {
+  background: #f8d7da;
+  color: #721c24;
+}
+.reconnecting {
+  background: #fff3cd;
+  color: #856404;
+}
+button {
+  background: #007bff;
+  color: white;
+  border: none;
+  border-radius: 30px;
+  padding: 12px 20px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background 0.2s;
+  white-space: nowrap;
+}
+button:active {
+  background: #0056b3;
+}
+button:disabled {
+  background: #ccc;
+  cursor: not-allowed;
+}
+.reconnect-btn {
+  background: #6c757d;
+}
+.reconnect-btn:active {
+  background: #545b62;
+}
+.input-area {
+  margin-bottom: 20px;
+}
+textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: 2px solid #ddd;
+  border-radius: 12px;
+  padding: 15px;
+  font-size: 18px;
+  min-height: 150px;
+  resize: none;
+  outline: none;
+  transition: border 0.2s;
+}
+textarea:focus {
+  border-color: #007bff;
+}
+.footer {
+  margin-top: 20px;
+  font-size: 12px;
+  color: #aaa;
+  text-align: center;
+}
+.retry-info {
+  font-size: 12px;
+  color: #856404;
+  text-align: center;
+  margin-top: 5px;
+}
