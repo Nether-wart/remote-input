@@ -70,27 +70,23 @@ button:disabled {
 .input-area {
   margin-bottom: 20px;
 }
-textarea {
+
+input {
   width: 100%;
   box-sizing: border-box;
   border: 2px solid #ddd;
   border-radius: 12px;
   padding: 15px;
   font-size: 18px;
-  min-height: 150px;
   resize: none;
   outline: none;
   transition: border 0.2s;
 }
-textarea:focus {
+
+input:focus {
   border-color: #007bff;
 }
-.footer {
-  margin-top: 20px;
-  font-size: 12px;
-  color: #aaa;
-  text-align: center;
-}
+
 .retry-info {
   font-size: 12px;
   color: #856404;

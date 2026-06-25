@@ -1,12 +1,10 @@
-import { useState, useEffect, useRef } from 'react'
+import {useEffect, useRef, useState} from 'react'
 import './App.css'
 
-const MAX_RECONNECT_ATTEMPTS = 5;
-const WS_PORT = 3100; // 固定端口
 
 export default function App() {
-  const [text, setText] = useState('');
   const [connected, setConnected] = useState(false);
+  const compositionRef = useRef(false);
   const wsRef = useRef(null);
   const textareaRef = useRef(null);
   const mountedRef = useRef(true);
@@ -32,7 +30,7 @@ export default function App() {
           textareaRef.current.focus();
       };
 
-      ws.onclose = (event) => {
+      ws.onclose = () => {
         if (!mountedRef.current) return;
         setConnected(false);
       };
@@ -44,7 +42,7 @@ export default function App() {
     } catch (e) {
       console.error('连接失败', e);
       if (wsRef.current) {
-        wsRef.current.onclose(new CloseEvent('error'));
+        wsRef.current.onclose();
       }
     }
   };
@@ -52,18 +50,6 @@ export default function App() {
   // 手动重连
   const handleManualReconnect = () => {
     connectWebSocket();
-  };
-
-  // 发送文本
-  const sendText = () => {
-    if (!connected || !wsRef.current || text.trim() === '') return;
-    wsRef.current.send(text);
-    setText('');
-    // 发送后重新聚焦输入框，防止输入法收起
-    setTimeout(() => {
-      if (textareaRef.current)
-        textareaRef.current.focus();
-    }, 0);
   };
 
   // 初始连接
@@ -78,21 +64,32 @@ export default function App() {
 
   // 根据连接状态确定状态样式和文本
   const getStatusInfo = () => {
-    if (connected) return { text: '✅ 已连接', className: 'connected' };
-    return { text: '❌ 未连接', className: 'disconnected' };
+    if (connected) return {text: '✅已连接', className: 'connected'};
+    return {text: '❌未连接', className: 'disconnected'};
   };
 
   const status = getStatusInfo();
 
+  const sendText = () => {
+    if (!connected || !wsRef.current) return;
+    wsRef.current.send(JSON.stringify({
+      type: 'text',
+      text: textareaRef.current.value,
+    }));
+    textareaRef.current.value = '';
+    // 发送后重新聚焦输入框，防止输入法收起
+    setTimeout(() => {
+      if (textareaRef.current)
+        textareaRef.current.focus();
+    }, 0);
+  }
+
   return (
     <div className="container">
-      <h2>远程输入到电脑</h2>
+      <h2>远程输入</h2>
 
-      {/* 顶部栏：发送按钮 + 状态 + 重连按钮 */}
+      {/* 顶部栏：状态 + 重连按钮 */}
       <div className="top-bar">
-        <button onClick={sendText} disabled={!connected || !text.trim()}>
-          发送
-        </button>
         <div className={`status ${status.className}`}>
           {status.text}
         </div>
@@ -103,13 +100,30 @@ export default function App() {
 
       {/* 输入区域 */}
       <div className="input-area">
-        <textarea
+        <input
+          type={'text'}
           ref={textareaRef}
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          placeholder="点击此处，输入文字..."
-          autoFocus
-        />
+          value={""}
+          onCompositionStart={() => compositionRef.current = true}
+          onCompositionEnd={() => {
+            compositionRef.current = false
+            sendText()
+          }}
+          onInput={() => {
+            if (!compositionRef.current) {
+              sendText()
+            }
+          }}
+          onKeyDown={(event) => {
+            console.log("keyDown", event)
+            event.preventDefault();
+            if (event.keyCode===8) {
+              wsRef.current.send(JSON.stringify({
+                type: 'delete'
+              }))
+            }
+          }}>
+        </input>
       </div>
     </div>
   );

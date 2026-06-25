@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-
+import json
 import keyboard
 import asyncio
 import argparse
@@ -21,9 +21,14 @@ async def websocket_handler(request):
     try:
         async for msg in ws:
             if msg.type == WSMsgType.TEXT:
-                text = msg.data
-                print(f"[收到] {text}")
-                keyboard.write(text)
+                pack = json.loads(msg.data)
+                if pack["type"]=="text":
+                    text = pack["text"]
+                    print(f"[收到] {text}")
+                    keyboard.write(text)
+                else:
+                    print("[收到] 退格")
+                    keyboard.send("backspace")
                 await ws.send_str("OK")
             elif msg.type == WSMsgType.ERROR:
                 print(f"[错误] {ws.exception()}")
